@@ -1,0 +1,181 @@
+﻿@model DashboardViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Dashboard";    
+    var zarCulture = CultureInfo.CreateSpecificCulture("en-ZA");
+}
+
+<div class="row mb-4">
+    <div class="col">
+        <h2>Financial Dashboard</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <form asp-action="Index" method="get">
+            <label class="form-label">Select Month:</label>
+            <input type="month" name="selectedMonth" class="form-control" 
+                   value="@Model.SelectedMonth" onchange="this.form.submit()" />
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Income</h5>
+                <h2 class="card-text">@Model.TotalIncome.ToString("C", zarCulture)</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-white bg-danger mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Expenses</h5>
+                <h2 class="card-text">@Model.TotalExpenses.ToString("C", zarCulture)</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-white @(Model.Savings >= 0 ? "bg-primary" : "bg-warning") mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Savings</h5>
+                <h2 class="card-text">@Model.Savings.ToString("C", zarCulture)</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Monthly Overview</h5>
+                <canvas id="financeChart" style="max-height: 400px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Income by Category</h5>                
+                @if (Model.IncomeByCategory.Any())                
+                {                    
+                    <ul class="list-group list-group-flush">                        
+                        @foreach (var item in Model.IncomeByCategory.OrderByDescending(x => x.Value))                       
+                        {                            
+                            <li class="list-group-item d-flex justify-content-between align-items-center">                                
+                                @item.Key                                
+                                <span class="badge bg-success rounded-pill">@item.Value.ToString("C", zarCulture)</span>                            
+                            </li>                        
+                        }                    
+                    </ul>                
+                }                
+                else                
+                {                    
+                    <p class="text-muted">No income recorded for this period.</p>                
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Expenses by Category</h5>
+                @if (Model.ExpensesByCategory.Any())                
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var item in Model.ExpensesByCategory.OrderByDescending(x => x.Value))                        
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">                                
+                                @item.Key
+                                <span class="badge bg-danger rounded-pill">@item.Value.ToString("C", zarCulture)</span>                            
+                            </li>
+                        }
+                    </ul>                
+                }                
+                else                
+                {                    
+                    <p class="text-muted">No expenses recorded for this period.</p>                
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var labels = @Html.Raw(Json.Serialize(Model.ChartLabels));
+        var incomeData = @Html.Raw(Json.Serialize(Model.ChartIncomeData));
+        var expenseData = @Html.Raw(Json.Serialize(Model.ChartExpenseData));
+
+        var ctx = document.getElementById('financeChart').getContext('2d');
+        var financeChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Income (R)',
+                        data: incomeData,
+                        backgroundColor: 'rgba(40, 167, 69, 0.6)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Expenses (R)',
+                        data: expenseData,
+                        backgroundColor: 'rgba(220, 53, 69, 0.6)',
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += 'R ' + context.parsed.y.toLocaleString('en-ZA', {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    });
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'R ' + value.toLocaleString('en-ZA');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}
