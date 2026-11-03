@@ -5,46 +5,45 @@
     var zarCulture = CultureInfo.CreateSpecificCulture("en-ZA");
 }
 
-<div class="row mb-4">
-    <div class="col">
-        <h2>Financial Dashboard</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-muted small fw-semibold mb-1">Your financial overview</p>
+        <h1 class="h2 mb-0">Financial dashboard</h1>
     </div>
+    <form asp-action="Index" method="get" class="d-flex align-items-end gap-2">
+        <div>
+            <label class="form-label small fw-semibold" for="selectedMonth">Period</label>
+            <input id="selectedMonth" type="month" name="selectedMonth" class="form-control" value="@Model.SelectedMonth" />
+        </div>
+        <button type="submit" class="btn btn-primary">Apply</button>
+    </form>
 </div>
 
 <div class="row mb-4">
     <div class="col-md-4">
-        <form asp-action="Index" method="get">
-            <label class="form-label">Select Month:</label>
-            <input type="month" name="selectedMonth" class="form-control" 
-                   value="@Model.SelectedMonth" onchange="this.form.submit()" />
-        </form>
-    </div>
-</div>
-
-<div class="row mb-4">
-    <div class="col-md-4">
-        <div class="card text-white bg-success mb-3">
+        <div class="card metric-card income-card h-100 mb-3">
             <div class="card-body">
-                <h5 class="card-title">Total Income</h5>
-                <h2 class="card-text">@Model.TotalIncome.ToString("C", zarCulture)</h2>
+                <p class="metric-label">Total income</p>
+                <h2 class="metric-value">@Model.TotalIncome.ToString("C", zarCulture)</h2>
             </div>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card text-white bg-danger mb-3">
+        <div class="card metric-card expense-card h-100 mb-3">
             <div class="card-body">
-                <h5 class="card-title">Total Expenses</h5>
-                <h2 class="card-text">@Model.TotalExpenses.ToString("C", zarCulture)</h2>
+                <p class="metric-label">Total expenses</p>
+                <h2 class="metric-value">@Model.TotalExpenses.ToString("C", zarCulture)</h2>
             </div>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card text-white @(Model.Savings >= 0 ? "bg-primary" : "bg-warning") mb-3">
+        <div class="card metric-card balance-card h-100 mb-3">
             <div class="card-body">
-                <h5 class="card-title">Savings</h5>
-                <h2 class="card-text">@Model.Savings.ToString("C", zarCulture)</h2>
+                <p class="metric-label">Net cash flow</p>
+                <h2 class="metric-value">@Model.Savings.ToString("C", zarCulture)</h2>
+                <p class="mb-0 small opacity-75">@Model.SavingsRate% of income saved · @Model.TransactionCount transactions</p>
             </div>
         </div>
     </div>
@@ -52,10 +51,34 @@
 
 <div class="row">
     <div class="col-md-12">
-        <div class="card">
+        <div class="card dashboard-panel">
             <div class="card-body">
                 <h5 class="card-title">Monthly Overview</h5>
-                <canvas id="financeChart" style="max-height: 400px;"></canvas>
+                @if (Model.ChartLabels.Any())
+                {
+                    <canvas id="financeChart" style="max-height: 400px;" aria-label="Income and expense totals by category" role="img"></canvas>
+                }
+                else
+                {
+                    <div class="empty-state">No transactions for this period. Add an income or expense to see your overview.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card dashboard-panel">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="card-title mb-0">Recent activity</h5><a asp-controller="Expense" asp-action="Create" class="btn btn-sm btn-outline-primary">Add expense</a></div>
+                @if (Model.RecentTransactions.Any())
+                {
+                    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Description</th><th>Category</th><th>Date</th><th class="text-end">Amount</th></tr></thead><tbody>
+                    @foreach (var transaction in Model.RecentTransactions) { <tr><td><span class="badge @(transaction.Type == "Income" ? "text-bg-success" : "text-bg-danger") me-2">@transaction.Type</span>@transaction.Description</td><td>@transaction.Category</td><td>@transaction.Date.ToString("dd MMM yyyy")</td><td class="text-end fw-semibold @(transaction.Amount >= 0 ? "text-success" : "text-danger")">@transaction.Amount.ToString("C", zarCulture)</td></tr> }
+                    </tbody></table></div>
+                }
+                else { <div class="empty-state">No recent activity yet.</div> }
             </div>
         </div>
     </div>
@@ -117,7 +140,9 @@
         var incomeData = @Html.Raw(Json.Serialize(Model.ChartIncomeData));
         var expenseData = @Html.Raw(Json.Serialize(Model.ChartExpenseData));
 
-        var ctx = document.getElementById('financeChart').getContext('2d');
+        var canvas = document.getElementById('financeChart');
+        if (canvas) {
+        var ctx = canvas.getContext('2d');
         var financeChart = new Chart(ctx, {
             type: 'bar',
             data: {
@@ -176,6 +201,6 @@
                     }
                 }
             }
-        });
+        }); }
     </script>
 }

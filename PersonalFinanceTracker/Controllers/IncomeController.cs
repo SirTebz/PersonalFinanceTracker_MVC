@@ -44,6 +44,12 @@ namespace PersonalFinanceTracker.Controllers
 
             if (ModelState.IsValid)
             {
+                if (!await IsValidCategoryAsync(expenseCategoryId: income.CategoryId))
+                {
+                    ModelState.AddModelError(nameof(income.CategoryId), "Select one of your income categories.");
+                    await PopulateCategoriesDropDown(userId);
+                    return View(income);
+                }
                 income.UserId = userId;
                 await _financeService.CreateIncomeAsync(income);
                 TempData["Success"] = "Income added successfully.";
@@ -89,6 +95,13 @@ namespace PersonalFinanceTracker.Controllers
                     return NotFound();
                 }
 
+                if (!await IsValidCategoryAsync(expenseCategoryId: income.CategoryId))
+                {
+                    ModelState.AddModelError(nameof(income.CategoryId), "Select one of your income categories.");
+                    await PopulateCategoriesDropDown(userId, income.CategoryId);
+                    return View(income);
+                }
+
                 existingIncome.Amount = income.Amount;
                 existingIncome.Date = income.Date;
                 existingIncome.Description = income.Description;
@@ -132,6 +145,13 @@ namespace PersonalFinanceTracker.Controllers
         {
             var categories = await _categoryService.GetCategoriesAsync(userId, CategoryType.Income);
             ViewBag.Categories = new SelectList(categories, "Id", "Name", selectedCategoryId);
+        }
+
+        private async Task<bool> IsValidCategoryAsync(int expenseCategoryId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var category = await _categoryService.GetCategoryByIdAsync(expenseCategoryId, userId);
+            return category?.Type == CategoryType.Income;
         }
     }
 }

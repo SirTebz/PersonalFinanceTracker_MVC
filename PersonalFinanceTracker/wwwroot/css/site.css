@@ -2,6 +2,16 @@ html {
     font-size: 14px;
 }
 
+:root { --ink: #172033; --surface: #f6f8fc; --income: #13795b; --expense: #c2414b; --primary: #4059ad; }
+body { background: var(--surface); color: var(--ink); }
+.navbar { background: #172033 !important; }
+.metric-card, .dashboard-panel { border: 0; border-radius: 1rem; box-shadow: 0 .3rem 1.2rem rgba(23,32,51,.08); }
+.metric-card { color: #fff; overflow: hidden; }
+.income-card { background: linear-gradient(135deg, #13795b, #1ea97c); }.expense-card { background: linear-gradient(135deg, #b73142, #db5b60); }.balance-card { background: linear-gradient(135deg, #4059ad, #6484da); }
+.metric-label { margin-bottom: .5rem; opacity: .82; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }.metric-value { font-weight: 750; }
+.dashboard-panel .card-title { font-weight: 700; }.empty-state { padding: 2.5rem 1rem; color: #64748b; text-align: center; background: #f8fafc; border-radius: .75rem; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #f5b942; outline-offset: 2px; }
+
 @media (min-width: 768px) {
     html {
         font-size: 16px;

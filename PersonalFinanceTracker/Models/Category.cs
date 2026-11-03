@@ -13,7 +13,6 @@ namespace PersonalFinanceTracker.Models
         [Required]
         public CategoryType Type { get; set; }
 
-        [Required]
         public string UserId { get; set; } = string.Empty;
 
         // Navigation property

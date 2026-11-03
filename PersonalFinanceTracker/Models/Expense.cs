@@ -24,7 +24,6 @@ namespace PersonalFinanceTracker.Models
         [Display(Name = "Category")]
         public int CategoryId { get; set; }
 
-        [Required]
         public string UserId { get; set; } = string.Empty;
 
         // Navigation properties

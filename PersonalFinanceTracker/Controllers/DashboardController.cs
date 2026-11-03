@@ -26,17 +26,29 @@ namespace PersonalFinanceTracker.Controllers
                 selectedMonth = DateTime.Today.ToString("yyyy-MM");
             }
 
-            var date = DateTime.Parse(selectedMonth + "-01");
+            if (!DateTime.TryParseExact(selectedMonth + "-01", "yyyy-MM-dd", null,
+                    System.Globalization.DateTimeStyles.None, out var date))
+            {
+                TempData["Error"] = "Please select a valid month.";
+                return RedirectToAction(nameof(Index));
+            }
             var startDate = new DateTime(date.Year, date.Month, 1);
-            var endDate = startDate.AddMonths(1).AddDays(-1);
+            var endDate = startDate.AddMonths(1);
+
+            var incomes = await _financeService.GetIncomesAsync(userId, startDate, endDate.AddTicks(-1));
+            var expenses = await _financeService.GetExpensesAsync(userId, startDate, endDate.AddTicks(-1));
 
             var model = new DashboardViewModel
             {
                 SelectedMonth = selectedMonth,
-                TotalIncome = await _financeService.GetTotalIncomeAsync(userId, startDate, endDate),
-                TotalExpenses = await _financeService.GetTotalExpensesAsync(userId, startDate, endDate),
-                IncomeByCategory = await _financeService.GetIncomeByCategory(userId, startDate, endDate),
-                ExpensesByCategory = await _financeService.GetExpensesByCategory(userId, startDate, endDate)
+                TotalIncome = incomes.Sum(i => i.Amount),
+                TotalExpenses = expenses.Sum(e => e.Amount),
+                IncomeByCategory = incomes.GroupBy(i => i.Category?.Name ?? "Uncategorised").ToDictionary(g => g.Key, g => g.Sum(x => x.Amount)),
+                ExpensesByCategory = expenses.GroupBy(e => e.Category?.Name ?? "Uncategorised").ToDictionary(g => g.Key, g => g.Sum(x => x.Amount)),
+                TransactionCount = incomes.Count + expenses.Count,
+                RecentTransactions = incomes.Select(i => new DashboardTransactionViewModel { Type = "Income", Description = i.Description, Category = i.Category?.Name ?? "Uncategorised", Date = i.Date, Amount = i.Amount })
+                    .Concat(expenses.Select(e => new DashboardTransactionViewModel { Type = "Expense", Description = e.Description, Category = e.Category?.Name ?? "Uncategorised", Date = e.Date, Amount = -e.Amount }))
+                    .OrderByDescending(x => x.Date).Take(6).ToList()
             };
 
             model.Savings = model.TotalIncome - model.TotalExpenses;

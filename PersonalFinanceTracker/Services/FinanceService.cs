@@ -16,7 +16,7 @@ namespace PersonalFinanceTracker.Services
         // Income Methods
         public async Task<List<Income>> GetIncomesAsync(string userId, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var query = _context.Incomes
+            var query = _context.Incomes.AsNoTracking()
                 .Include(i => i.Category)
                 .Where(i => i.UserId == userId);
 
@@ -35,7 +35,7 @@ namespace PersonalFinanceTracker.Services
 
         public async Task<Income?> GetIncomeByIdAsync(int id, string userId)
         {
-            return await _context.Incomes
+            return await _context.Incomes.AsNoTracking()
                 .Include(i => i.Category)
                 .FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
         }
@@ -65,7 +65,7 @@ namespace PersonalFinanceTracker.Services
         // Expense Methods
         public async Task<List<Expense>> GetExpensesAsync(string userId, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var query = _context.Expenses
+            var query = _context.Expenses.AsNoTracking()
                 .Include(e => e.Category)
                 .Where(e => e.UserId == userId);
 
@@ -84,7 +84,7 @@ namespace PersonalFinanceTracker.Services
 
         public async Task<Expense?> GetExpenseByIdAsync(int id, string userId)
         {
-            return await _context.Expenses
+            return await _context.Expenses.AsNoTracking()
                 .Include(e => e.Category)
                 .FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
         }
@@ -114,7 +114,7 @@ namespace PersonalFinanceTracker.Services
         // Dashboard Calculations
         public async Task<decimal> GetTotalIncomeAsync(string userId, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var query = _context.Incomes.Where(i => i.UserId == userId);
+            var query = _context.Incomes.AsNoTracking().Where(i => i.UserId == userId);
 
             if (startDate.HasValue)
             {
@@ -131,7 +131,7 @@ namespace PersonalFinanceTracker.Services
 
         public async Task<decimal> GetTotalExpensesAsync(string userId, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var query = _context.Expenses.Where(e => e.UserId == userId);
+            var query = _context.Expenses.AsNoTracking().Where(e => e.UserId == userId);
 
             if (startDate.HasValue)
             {
@@ -156,7 +156,7 @@ namespace PersonalFinanceTracker.Services
         // Chart Data
         public async Task<Dictionary<string, decimal>> GetIncomeByCategory(string userId, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var query = _context.Incomes
+            var query = _context.Incomes.AsNoTracking()
                 .Include(i => i.Category)
                 .Where(i => i.UserId == userId);
 
@@ -178,7 +178,7 @@ namespace PersonalFinanceTracker.Services
 
         public async Task<Dictionary<string, decimal>> GetExpensesByCategory(string userId, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var query = _context.Expenses
+            var query = _context.Expenses.AsNoTracking()
                 .Include(e => e.Category)
                 .Where(e => e.UserId == userId);
 
