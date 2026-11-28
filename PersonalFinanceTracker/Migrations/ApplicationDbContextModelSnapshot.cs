@@ -17,6 +17,7 @@ namespace PersonalFinanceTracker.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("personal_finance_tracker")
                 .HasAnnotation("ProductVersion", "10.0.2")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -45,7 +46,7 @@ namespace PersonalFinanceTracker.Migrations
                         .IsUnique()
                         .HasDatabaseName("RoleNameIndex");
 
-                    b.ToTable("AspNetRoles", (string)null);
+                    b.ToTable("AspNetRoles", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -70,7 +71,7 @@ namespace PersonalFinanceTracker.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetRoleClaims", (string)null);
+                    b.ToTable("AspNetRoleClaims", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
@@ -95,7 +96,7 @@ namespace PersonalFinanceTracker.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserClaims", (string)null);
+                    b.ToTable("AspNetUserClaims", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
@@ -117,7 +118,7 @@ namespace PersonalFinanceTracker.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserLogins", (string)null);
+                    b.ToTable("AspNetUserLogins", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
@@ -132,7 +133,7 @@ namespace PersonalFinanceTracker.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetUserRoles", (string)null);
+                    b.ToTable("AspNetUserRoles", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
@@ -151,7 +152,7 @@ namespace PersonalFinanceTracker.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("AspNetUserTokens", (string)null);
+                    b.ToTable("AspNetUserTokens", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("PersonalFinanceTracker.Models.ApplicationUser", b =>
@@ -221,7 +222,7 @@ namespace PersonalFinanceTracker.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.ToTable("AspNetUsers", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("PersonalFinanceTracker.Models.Category", b =>
@@ -248,7 +249,7 @@ namespace PersonalFinanceTracker.Migrations
 
                     b.HasIndex("UserId", "Name", "Type");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("PersonalFinanceTracker.Models.Expense", b =>
@@ -283,7 +284,7 @@ namespace PersonalFinanceTracker.Migrations
 
                     b.HasIndex("UserId", "Date");
 
-                    b.ToTable("Expenses");
+                    b.ToTable("Expenses", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("PersonalFinanceTracker.Models.Income", b =>
@@ -318,7 +319,7 @@ namespace PersonalFinanceTracker.Migrations
 
                     b.HasIndex("UserId", "Date");
 
-                    b.ToTable("Incomes");
+                    b.ToTable("Incomes", "personal_finance_tracker");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

@@ -6,6 +6,8 @@ namespace PersonalFinanceTracker.Data
 {
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
+        public const string Schema = "personal_finance_tracker";
+
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
@@ -17,6 +19,9 @@ namespace PersonalFinanceTracker.Data
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            // This app shares the Render Postgres instance without sharing any
+            // tables with the other application that already uses it.
+            builder.HasDefaultSchema(Schema);
             base.OnModelCreating(builder);
 
             // Configure Category

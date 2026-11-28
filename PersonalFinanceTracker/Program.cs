@@ -14,7 +14,11 @@ builder.Services.AddHealthChecks();
 // local development can use the standard DefaultConnection configuration key.
 var connectionString = DatabaseConnectionString.Resolve(builder.Configuration);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()));
+    options.UseNpgsql(connectionString, npgsql =>
+    {
+        npgsql.EnableRetryOnFailure();
+        npgsql.MigrationsHistoryTable("__EFMigrationsHistory", ApplicationDbContext.Schema);
+    }));
 
 // Identity Configuration
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

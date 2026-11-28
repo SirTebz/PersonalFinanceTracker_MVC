@@ -1,38 +1,38 @@
-# Render deployment
+# Render deployment with a shared Postgres instance
 
 ## Architecture
 
-The app runs as a Render Docker Web Service with a Render PostgreSQL database in the same region. The Web Service reads `DATABASE_URL`; Render's Blueprint supplies the database's internal connection URL. The app converts Render's `postgres://` URL into an Npgsql connection string at startup.
+This app deploys as a Render Docker Web Service and reuses your existing Render PostgreSQL instance. It does **not** create another database. Instead, every table—including ASP.NET Identity tables and EF's migration history—is created in the dedicated `personal_finance_tracker` schema. This isolates it from the other application's tables in the same database.
 
-## First deployment
+## Deploy the Web Service
 
-1. Push this repository to GitHub.
-2. In Render, choose **New > Blueprint**, connect the repository, and select the `master` branch. Render reads `render.yaml` to create both the Web Service and PostgreSQL database.
-3. Confirm both resources use the same region. The Blueprint sets the web-service health check to `/health` and links `DATABASE_URL` to the database automatically.
-4. Complete the first web-service deploy. The Docker image binds to Render's `PORT` on `0.0.0.0`.
-5. Apply the EF Core migration from a trusted workstation using the database's **External Database URL**. Set that URL as `DATABASE_URL` only for the migration command:
+1. In Render, choose **New > Blueprint**, connect this GitHub repository, and select the `master` branch.
+2. The Blueprint creates only the Web Service. When prompted for `DATABASE_URL`, leave it unset until the service has been created.
+3. Open your existing Render Postgres database, select **Connect**, and copy its **Internal Database URL**.
+4. Open the new Web Service's **Environment** page and add `DATABASE_URL` with that Internal Database URL. Also confirm `ASPNETCORE_ENVIRONMENT=Production` is set.
+5. Save changes and deploy. Keep the Web Service and Postgres instance in the same Render region; the internal database URL is intended for that private-network connection.
 
-   ```powershell
-   $env:DATABASE_URL = '<Render external PostgreSQL URL>'
-   dotnet ef database update --project PersonalFinanceTracker\PersonalFinanceTracker.csproj --startup-project PersonalFinanceTracker\PersonalFinanceTracker.csproj
-   Remove-Item Env:DATABASE_URL
-   ```
+## Create this app's isolated schema
 
-   Do not commit the external URL or its password. Render's external URL requires TLS; use the supplied URL unchanged.
-6. Redeploy the Web Service, open its `onrender.com` URL, register an account, create an income and expense, and confirm `/health` returns HTTP 200.
+Before using the application, apply its migration from a trusted workstation. Use the existing database's **External Database URL** only for this command:
 
-## Environment variables
+```powershell
+$env:DATABASE_URL = '<Render external PostgreSQL URL>'
+dotnet ef database update --project PersonalFinanceTracker\PersonalFinanceTracker.csproj --startup-project PersonalFinanceTracker\PersonalFinanceTracker.csproj
+Remove-Item Env:DATABASE_URL
+```
 
-| Name | Where | Purpose |
-|---|---|---|
-| `DATABASE_URL` | Render Web Service | Linked to the database's internal connection string by `render.yaml`. |
-| `ASPNETCORE_ENVIRONMENT` | Render Web Service | Set to `Production`. |
+The migration creates the `personal_finance_tracker` schema and no objects in your other app's schema. Do not run `database drop`, `EnsureCreated`, or a database recreation command.
 
-Keep `DATABASE_URL` as an environment secret. Use the internal URL only from the Render Web Service; use the external URL only for your local migration/admin tools.
+## Verify
 
-## Operational notes
+1. Redeploy the Web Service after the migration completes.
+2. Open its `onrender.com` URL, register a new account, then create an income and expense.
+3. Open `/health` and confirm it returns HTTP 200.
 
-- Schema changes are applied deliberately with EF Core migrations, not `EnsureCreated` or startup-time migrations.
-- For a later migration, run the same `dotnet ef database update` command before deploying code that depends on the new schema.
-- Render plan availability and free-tier limits change. Review the plan and pricing confirmation before creating resources.
-- Never delete or recreate a production database to resolve a migration error; take a backup first.
+## Security and operations
+
+- Never commit either internal or external database URL; `DATABASE_URL` remains a Render environment secret.
+- Use the internal URL only from Render services in the same region. Use the external URL only from local administration/migration tools.
+- Future EF migrations continue to target only `personal_finance_tracker`. Apply them before deploying code that requires them.
+- Back up the shared database before any manual administration. This change does not modify or migrate the other app's data.

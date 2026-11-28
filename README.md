@@ -25,7 +25,7 @@ This release switches the provider from SQL Server to PostgreSQL and replaces th
 
 ## Render deployment
 
-The repository includes a Dockerfile and `render.yaml` Blueprint. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for exact Render setup, migration, and verification instructions.
+The repository includes a Dockerfile and `render.yaml` Blueprint. It can safely reuse an existing Render Postgres instance by placing this app's tables in the dedicated `personal_finance_tracker` schema. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for exact setup, migration, and verification instructions.
 
 ## Known limitations
 
