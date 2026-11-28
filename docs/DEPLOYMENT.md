@@ -14,7 +14,7 @@ This app deploys as a Render Docker Web Service and reuses your existing Render 
 
 ## Create this app's isolated schema
 
-Temporarily set the Web Service environment variable `APPLY_DATABASE_MIGRATIONS` to `true` and save it. Render redeploys the service and runs the checked-in migrations at startup. Once the deployment is live, set it back to `false` and save again. This avoids putting the database URL on a local computer.
+Temporarily change `APPLY_DATABASE_MIGRATIONS` to `true` in `render.yaml`, commit and push it, and let the Blueprint deploy that revision. Render runs the checked-in migrations at startup. Once the deployment is live, change it back to `false`, commit and push again. This avoids putting the database URL on a local computer and keeps the Blueprint-managed setting from being overwritten.
 
 The migration creates the `personal_finance_tracker` schema and no objects in your other app's schema. Do not run `database drop`, `EnsureCreated`, or a database recreation command.
 
