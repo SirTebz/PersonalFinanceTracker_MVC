@@ -14,19 +14,13 @@ This app deploys as a Render Docker Web Service and reuses your existing Render 
 
 ## Create this app's isolated schema
 
-Before using the application, apply its migration from a trusted workstation. Use the existing database's **External Database URL** only for this command:
-
-```powershell
-$env:DATABASE_URL = '<Render external PostgreSQL URL>'
-dotnet ef database update --project PersonalFinanceTracker\PersonalFinanceTracker.csproj --startup-project PersonalFinanceTracker\PersonalFinanceTracker.csproj
-Remove-Item Env:DATABASE_URL
-```
+Temporarily set the Web Service environment variable `APPLY_DATABASE_MIGRATIONS` to `true` and save it. Render redeploys the service and runs the checked-in migrations at startup. Once the deployment is live, set it back to `false` and save again. This avoids putting the database URL on a local computer.
 
 The migration creates the `personal_finance_tracker` schema and no objects in your other app's schema. Do not run `database drop`, `EnsureCreated`, or a database recreation command.
 
 ## Verify
 
-1. Redeploy the Web Service after the migration completes.
+1. Confirm the migration deployment completes, then return `APPLY_DATABASE_MIGRATIONS` to `false`.
 2. Open its `onrender.com` URL, register a new account, then create an income and expense.
 3. Open `/health` and confirm it returns HTTP 200.
 

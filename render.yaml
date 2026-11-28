@@ -10,3 +10,5 @@ services:
         value: Production
       - key: DATABASE_URL
         sync: false
+      - key: APPLY_DATABASE_MIGRATIONS
+        value: "false"

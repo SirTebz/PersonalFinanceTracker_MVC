@@ -64,6 +64,16 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
+// Render can run the checked-in migrations during a controlled, one-time
+// deployment. Keep this disabled by default so ordinary application restarts
+// never make schema changes unexpectedly.
+if (builder.Configuration.GetValue<bool>("APPLY_DATABASE_MIGRATIONS"))
+{
+    using var scope = app.Services.CreateScope();
+    var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await database.Database.MigrateAsync();
+}
+
 // Configure the HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
@@ -86,7 +96,8 @@ app.MapControllerRoute(
     pattern: "{controller=Dashboard}/{action=Index}/{id?}");
 app.MapHealthChecks("/health");
 
-// Schema changes are applied deliberately with `dotnet ef database update` rather
-// than EnsureCreated. This keeps the checked-in EF Core migration history valid.
+// Schema changes use the checked-in EF Core migration history rather than
+// EnsureCreated. Render deployments enable APPLY_DATABASE_MIGRATIONS only for a
+// controlled migration deployment.
 
 app.Run();
