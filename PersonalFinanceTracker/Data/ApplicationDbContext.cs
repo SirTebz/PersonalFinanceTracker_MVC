@@ -36,7 +36,7 @@ namespace PersonalFinanceTracker.Data
             builder.Entity<Income>(entity =>
             {
                 entity.HasKey(e => e.Id);
-                entity.Property(e => e.Amount).HasColumnType("decimal(18,2)").IsRequired();
+                entity.Property(e => e.Amount).HasColumnType("numeric(18,2)").IsRequired();
                 entity.Property(e => e.Date).IsRequired();
                 entity.Property(e => e.Description).IsRequired().HasMaxLength(500);
                 entity.HasOne(e => e.Category)
@@ -54,7 +54,7 @@ namespace PersonalFinanceTracker.Data
             builder.Entity<Expense>(entity =>
             {
                 entity.HasKey(e => e.Id);
-                entity.Property(e => e.Amount).HasColumnType("decimal(18,2)").IsRequired();
+                entity.Property(e => e.Amount).HasColumnType("numeric(18,2)").IsRequired();
                 entity.Property(e => e.Date).IsRequired();
                 entity.Property(e => e.Description).IsRequired().HasMaxLength(500);
                 entity.HasOne(e => e.Category)
